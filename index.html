@@ -506,6 +506,116 @@
             font-size: .96rem;
         }
 
+        /* ---------- Promo Project Lain (PE-Lab) ---------- */
+        a.pelab-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        a.pelab-card::after {
+            content: "";
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 70%);
+            pointer-events: none;
+        }
+
+        a.pelab-card:hover {
+            transform: translateY(-2px);
+            background: var(--bg-panel-hover);
+            border-color: rgba(56, 189, 248, 0.42);
+            box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.65), 0 0 20px -6px var(--ktp-cyan-glow);
+        }
+
+        .pelab-icon {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.18), rgba(9, 18, 30, 0.78));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            display: grid;
+            place-items: center;
+            padding: 6px;
+        }
+
+        .pelab-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.3));
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        a.pelab-card:hover .pelab-icon img {
+            transform: scale(1.08) rotate(-4deg);
+        }
+
+        .pelab-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .pelab-kicker {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ktp-cyan);
+        }
+
+        .pelab-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.25;
+        }
+
+        .pelab-desc {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .pelab-arrow {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ktp-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        a.pelab-card:hover .pelab-arrow {
+            transform: translate(2px, -2px);
+            background: var(--ktp-blue);
+            color: #fff;
+        }
+
         /* ---------- Footer ---------- */
         footer.site-footer {
             margin-top: auto;
@@ -569,7 +679,10 @@
             .ktp,
             .ktp.loading,
             button,
-            details.faq-item {
+            details.faq-item,
+            a.pelab-card,
+            .pelab-icon img,
+            .pelab-arrow {
                 animation: none;
                 transition: none;
             }
@@ -700,6 +813,19 @@
         </div>
     </section>
 
+    <!-- ====== PROMO PROJECT LAIN: PE-LAB ====== -->
+    <a class="col pelab-card" href="https://fikrisalim-ra.github.io/PE-LAB/" target="_blank" rel="noopener noreferrer">
+        <div class="pelab-icon">
+            <img src="Mornye-PE-Lab.avif" alt="Logo PE-Lab" loading="lazy">
+        </div>
+        <div class="pelab-body">
+            <span class="pelab-kicker">Project Ku yang Lain</span>
+            <strong class="pelab-title">PE-Lab</strong>
+            <span class="pelab-desc">KTP Discord ini proyek lepas, tapi kalau mau kepoin eksperimen &amp; project ku yang lain, mampir ke sini yuk!</span>
+        </div>
+        <span class="pelab-arrow" aria-hidden="true">↗</span>
+    </a>
+
     <!-- ====== BAGIAN FOOTER (Tempat naruh credit / link sosmed / info project) ====== -->
     <footer class="col site-footer">
         <div>
@@ -713,9 +839,9 @@
 
     <script>
         // ====== PENGATURAN ======
-        // Ganti ke /webhook/ktp (Production URL) setelah workflow di-Activate.
+        // Endpoint Cloudflare Worker proxy yang meneruskan request ke webhook n8n.
         // Kosongkan ("") untuk mode DEMO dengan data palsu.
-        const WEBHOOK_URL = "https://n8n-oqqgdz8wvkuy.jkt2.sumopod.my.id/webhook/ktp";
+        const WEBHOOK_URL = "https://ktp-discord-proxy.fikrisalim-ra.workers.dev/";
         const CACHE_MS = 5 * 60 * 1000;   // hasil disimpan 5 menit di browser
         const COOLDOWN_MS = 3000;         // jeda antar request ke n8n
         // ========================
@@ -940,6 +1066,11 @@
             finally { $("dl").disabled = false; }
         });
     </script>
+
+    <!-- Cloudflare Web Analytics (menggunakan defer sesuai standar resmi agar token terbaca) -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "cd9730dcd51a4c97b73263fb83c09340"}'></script>
+    <!-- End Cloudflare Web Analytics -->
 </body>
 
 </html>
